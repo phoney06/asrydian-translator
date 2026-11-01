@@ -599,7 +599,7 @@ let dictionary = [];
 
 // VERSION 4.0 DATA-DRIVEN LANGUAGE ENGINE
 const ASRYDIAN_ENGINE = {
-  version: "5.5.3",
+  version: "5.5.4",
   morphology: {
     thirdPersonOrPlural: { english:["s","es","ies"], asrydian:"t" },
     continuous: { english:"ing", asrydian:"eif" },
@@ -907,7 +907,7 @@ function setupLanguageLab(){
     const ok=await sendMissingTranslation({
       word:"translator-backlog-test",
       direction:"System Test",
-      example:"Manual connection test from Asrydian Translator Version 5.5.3"
+      example:"Manual connection test from Asrydian Translator Version 5.5.4"
     });
     alert(ok
       ?"Shared backlog connection succeeded. A test row was created or updated."
@@ -1252,7 +1252,7 @@ function englishPresentParticiple(word){
   if(irregular[lower]) return irregular[lower];
   if(/ie$/i.test(value)) return value.slice(0, -2) + "ying";
   if(/e$/i.test(value) && !/(ee|ye|oe)$/i.test(value)) return value.slice(0, -1) + "ing";
-  if(/[aeiou][bcdfghjklmnpqrstvwxyz]$/i.test(value) &&
+  if(/[^aeiou][aeiou][bcdfghjklmnpqrstvwxyz]$/i.test(value) &&
      !/[wxy]$/i.test(value) && value.length <= 6){
     return value + value.slice(-1) + "ing";
   }
@@ -1322,7 +1322,7 @@ function englishPastTense(word){
   if(irregular[lower]) return irregular[lower];
   if(/e$/i.test(value)) return value + "d";
   if(/[^aeiou]y$/i.test(value)) return value.slice(0, -1) + "ied";
-  if(/[aeiou][bcdfghjklmnpqrstvwxyz]$/i.test(value) &&
+  if(/[^aeiou][aeiou][bcdfghjklmnpqrstvwxyz]$/i.test(value) &&
      !/[wxy]$/i.test(value) && value.length <= 6){
     return value + value.slice(-1) + "ed";
   }
@@ -1675,7 +1675,7 @@ function isVerbEntry(entry){
     "look","hide","take","protect","stay","remember","come","think","make",
     "play","talk","join","upgrade","split","set","buy","put","say","follow",
     "agree","feel","hope","sleep","train","practice","attend","require",
-    "react","host","live","bring","do","have","be","cause"
+    "react","host","live","bring","do","have","be","cause","turn"
   ]);
   return commonVerbs.has(english);
 }
@@ -1702,7 +1702,9 @@ function verbPastClass(entry){
     return "NORMAL";
   }
   if(DEFAULT_INA_VERBS.has(english)) return "INA";
-  return "NORMAL";
+  // Queen's current productive verb rule: root + ina for past tense.
+  // Explicit irregular and documented per-entry class rules above win.
+  return "INA";
 }
 
 function derivedTFormEntryFor(token, source){
@@ -4596,7 +4598,7 @@ loadLiveDictionary();
 
 <div style="position:fixed;right:10px;bottom:10px;z-index:9999;
 background:#111827;color:#d1d5db;border:1px solid #374151;border-radius:8px;
-padding:6px 9px;font-size:12px;">Version 5.5.3</div>
+padding:6px 9px;font-size:12px;">Version 5.5.4</div>
 
 </body>
 </html>
