@@ -603,7 +603,7 @@ let dictionary = [];
 
 // VERSION 4.0 DATA-DRIVEN LANGUAGE ENGINE
 const ASRYDIAN_ENGINE = {
-  version: "5.5.5",
+  version: "5.5.6",
   morphology: {
     thirdPersonOrPlural: { english:["s","es","ies"], asrydian:"t" },
     continuous: { english:"ing", asrydian:"eif" },
@@ -911,7 +911,7 @@ function setupLanguageLab(){
     const ok=await sendMissingTranslation({
       word:"translator-backlog-test",
       direction:"System Test",
-      example:"Manual connection test from Asrydian Translator Version 5.5.5"
+      example:"Manual connection test from Asrydian Translator Version 5.5.6"
     });
     alert(ok
       ?"Shared backlog connection succeeded. A test row was created or updated."
@@ -4606,6 +4606,13 @@ async function loadPublicAnnouncement(){
     if (key(rows[0]?.[0]) !== "setting" || key(rows[0]?.[1]) !== "value") return;
     const settings = new Map(rows.slice(1).map(row => [key(row[0]), String(row[1] ?? "")]));
     const message = settings.get("announcement") || "";
+    const size = Number.parseFloat(settings.get("font size"));
+    const color = (settings.get("text color") || "").trim();
+    const alignment = key(settings.get("alignment"));
+    element.style.fontSize = Number.isFinite(size) ? `${Math.min(72, Math.max(10, size))}px` : "";
+    element.style.color = /^#[0-9a-f]{6}$/i.test(color) ? color : "";
+    element.style.fontWeight = key(settings.get("bold")) === "true" ? "700" : "400";
+    element.style.textAlign = ["left", "center", "right"].includes(alignment) ? alignment : "left";
     element.textContent = message;
     element.hidden = key(settings.get("show announcement")) !== "true" || !message.trim();
   } catch (error) {
@@ -4620,7 +4627,7 @@ loadPublicAnnouncement();
 
 <div style="position:fixed;right:10px;bottom:10px;z-index:9999;
 background:#111827;color:#d1d5db;border:1px solid #374151;border-radius:8px;
-padding:6px 9px;font-size:12px;">Version 5.5.5</div>
+padding:6px 9px;font-size:12px;">Version 5.5.6</div>
 
 </body>
 </html>
