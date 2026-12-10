@@ -19,7 +19,10 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;ma
 .brand p{margin:8px 0 0;color:var(--muted)}
 .brand #publicAnnouncement{color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5;font-size:1.05rem}
 .brand{min-width:0;max-width:100%}
-#publicAnnouncement[hidden]{display:none}
+.brand:has(#publicImage:not([hidden])){flex:1 1 100%}
+#publicAnnouncement[hidden],#publicImage[hidden]{display:none}
+#publicImage{display:flex;width:100%;margin:12px 0 0}
+#publicImage img{display:block;max-width:100%;height:auto;object-fit:contain;min-width:0}
 .badge{padding:8px 12px;border:1px solid var(--border);border-radius:999px;background:#10182b;color:var(--accent2);font-weight:700}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
 nav button,.swap,.clear,.copy-btn{background:var(--panel2);color:var(--text);border:1px solid var(--border);padding:10px 14px;border-radius:12px;cursor:pointer}
@@ -341,6 +344,7 @@ select{background:#0f172a;color:var(--text);border:1px solid var(--border);paddi
   <div class="brand">
     <h1>Asrydian Translator</h1>
     <p id="publicAnnouncement" hidden></p>
+    <div id="publicImage" hidden><img alt="Public announcement image" referrerpolicy="no-referrer"></div>
     <p>Live English ↔ Asrydian search, automatically loaded from the master Google Sheet.</p>
   </div>
   <div class="badge">Loading live entries…</div>
@@ -603,7 +607,7 @@ let dictionary = [];
 
 // VERSION 4.0 DATA-DRIVEN LANGUAGE ENGINE
 const ASRYDIAN_ENGINE = {
-  version: "5.5.6",
+  version: "5.5.7",
   morphology: {
     thirdPersonOrPlural: { english:["s","es","ies"], asrydian:"t" },
     continuous: { english:"ing", asrydian:"eif" },
@@ -911,7 +915,7 @@ function setupLanguageLab(){
     const ok=await sendMissingTranslation({
       word:"translator-backlog-test",
       direction:"System Test",
-      example:"Manual connection test from Asrydian Translator Version 5.5.6"
+      example:"Manual connection test from Asrydian Translator Version 5.5.7"
     });
     alert(ok
       ?"Shared backlog connection succeeded. A test row was created or updated."
@@ -4596,6 +4600,25 @@ async function loadLiveDictionary(){
     </div>`;
   }
 }
+function configurePublicImage(settings, key, announcement){
+  const wrapper = document.getElementById("publicImage");
+  const image = wrapper.querySelector("img");
+  wrapper.hidden = true;
+  const path = (settings.get("image url") || "").trim();
+  if (key(settings.get("show image")) !== "true" || !path) return;
+  let url;
+  try { url = new URL(path, document.baseURI); } catch { return; }
+  if (url.protocol !== "https:" || url.username || url.password) return;
+  const width = Number.parseFloat(settings.get("image width"));
+  image.style.width = `${Number.isFinite(width) ? Math.min(2000, Math.max(1, width)) : 575}px`;
+  const alignment = key(settings.get("image alignment"));
+  wrapper.style.justifyContent = alignment === "left" ? "flex-start" : alignment === "right" ? "flex-end" : "center";
+  if (key(settings.get("image position")) === "above announcement") announcement.before(wrapper);
+  else announcement.after(wrapper);
+  image.onload = () => { wrapper.hidden = false; };
+  image.onerror = () => { wrapper.hidden = true; console.warn("Public image unavailable"); };
+  image.src = url.href;
+}
 async function loadPublicAnnouncement(){
   const element = document.getElementById("publicAnnouncement");
   try {
@@ -4615,6 +4638,7 @@ async function loadPublicAnnouncement(){
     element.style.textAlign = ["left", "center", "right"].includes(alignment) ? alignment : "left";
     element.textContent = message;
     element.hidden = key(settings.get("show announcement")) !== "true" || !message.trim();
+    configurePublicImage(settings, key, element);
   } catch (error) {
     element.hidden = true;
     console.warn("Optional announcement unavailable:", error);
@@ -4627,7 +4651,7 @@ loadPublicAnnouncement();
 
 <div style="position:fixed;right:10px;bottom:10px;z-index:9999;
 background:#111827;color:#d1d5db;border:1px solid #374151;border-radius:8px;
-padding:6px 9px;font-size:12px;">Version 5.5.6</div>
+padding:6px 9px;font-size:12px;">Version 5.5.7</div>
 
 </body>
 </html>
